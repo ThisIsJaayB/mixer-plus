@@ -60,9 +60,10 @@ struct MixerSection: View {
         .onAppear { mixer.refreshApps() }
     }
 
-    /// The desk of channel strips, where the surface can widen for one and
-    /// the system can tap apps at all.
-    private var showsDesk: Bool { deskAllowed && !settingsMode && AppVolumeMixer.isSupported }
+    /// The desk of channel strips, in the panel, which widens for one, and in
+    /// Settings, which has the room already; where the system can tap apps
+    /// at all.
+    private var showsDesk: Bool { (deskAllowed || settingsMode) && AppVolumeMixer.isSupported }
 
     @ViewBuilder
     private var mixerControls: some View {
@@ -71,7 +72,7 @@ struct MixerSection: View {
 
     private var deskControls: some View {
         VStack(alignment: .leading, spacing: 8) {
-            MixerDesk(apps: mixer.needsPermission ? [] : visibleApps)
+            MixerDesk(apps: mixer.needsPermission ? [] : visibleApps, fillsWidth: settingsMode)
             VStack(alignment: .leading, spacing: 8) {
                 if let outputSwitchError = mixer.outputSwitchError {
                     inputMessage(String(format: l10n.s.mixerSystemOutputErrorFormat, outputSwitchError),
@@ -85,8 +86,9 @@ struct MixerSection: View {
                 Divider()
                 optionsDisclosure
             }
-            .padding(.horizontal, 10)
-            .padding(.bottom, 10)
+            // The panel's card leaves its padding to the desk; Settings' card has its own.
+            .padding(.horizontal, settingsMode ? 0 : 10)
+            .padding(.bottom, settingsMode ? 0 : 10)
         }
     }
 

@@ -16,9 +16,9 @@ private struct MixerDeskLayoutKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// Whether the mixer may lay itself out as a desk of channel strips. Only
-    /// the menu bar panel can widen for one; Settings and the island keep
-    /// the list.
+    /// Whether the mixer may lay itself out as a desk of channel strips and
+    /// widen its surface for one, as the menu bar panel does. Settings shows
+    /// the desk in the width it has; the island keeps its own faders.
     var mixerDeskLayout: Bool {
         get { self[MixerDeskLayoutKey.self] }
         set { self[MixerDeskLayoutKey.self] = newValue }
@@ -36,6 +36,9 @@ extension EnvironmentValues {
 struct MixerDesk: View {
     /// The app rows to show, already ordered and filtered by the caller.
     let apps: [MixerApp]
+    /// Takes the width it is given instead of asking for one: for a window
+    /// that sets its own width, where the app strips scroll in what is left.
+    var fillsWidth = false
     @ObservedObject private var mixer = AppVolumeMixer.shared
     @ObservedObject private var input = AudioInputDeviceManager.shared
     @ObservedObject private var audioPriority = AudioPriorityService.shared
@@ -69,7 +72,11 @@ struct MixerDesk: View {
                         ForEach(apps) { appStrip($0) }
                     }
                 }
-                .frame(width: min(CGFloat(apps.count) * Self.unit - MixerDeskMetrics.stripSpacing, room))
+                .frame(minWidth: fillsWidth ? MixerDeskMetrics.stripWidth : nil,
+                       idealWidth: fillsWidth ? MixerDeskMetrics.stripWidth : nil,
+                       maxWidth: fillsWidth ? CGFloat(apps.count) * Self.unit - MixerDeskMetrics.stripSpacing : nil)
+                .frame(width: fillsWidth ? nil
+                       : min(CGFloat(apps.count) * Self.unit - MixerDeskMetrics.stripSpacing, room))
             }
             systemSoundsStrip
             mainOutputStrip
