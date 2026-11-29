@@ -67,7 +67,7 @@ final class UpdateService: ObservableObject {
         }
         // The local dev build never auto-updates, but can simulate the
         // "update available" UI via the `simulateUpdate` default, for testing.
-        if AppInfo.isDeveloperBuild {
+        if AppInfo.isDeveloperBuild || AppInfo.isForkBuild {
             if UserDefaults.standard.bool(forKey: DefaultsKey.simulateUpdate) {
                 let simulatedVersion = AppInfo.isBeta ? "9.9.9-beta.1" : "9.9.9"
                 state = .available(version: simulatedVersion)
@@ -100,7 +100,7 @@ final class UpdateService: ObservableObject {
     // MARK: - Check
 
     func check(manual: Bool) {
-        if AppInfo.isDeveloperBuild {
+        if AppInfo.isDeveloperBuild || AppInfo.isForkBuild {
             // No real update target; reflect the simulation default so the
             // notification UI can be exercised locally.
             if UserDefaults.standard.bool(forKey: DefaultsKey.simulateUpdate) {

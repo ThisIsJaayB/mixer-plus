@@ -8,7 +8,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP_NAME="Vorssaint"
+# The fork packages its own release by naming it: see Tools/make-fork-dmg.sh.
+APP_NAME="${APP_NAME:-Vorssaint}"
+DMG_NAME="${DMG_NAME:-Vorssaint}"
 APP="build/stage/$APP_NAME.app"
 VOLUME="$APP_NAME"
 STAGING=""
@@ -34,10 +36,10 @@ xattr -cr "$APP"
 codesign --verify --deep --strict "$APP"
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")"
-OUT="dist/Vorssaint-$VERSION.dmg"
+OUT="dist/$DMG_NAME-$VERSION.dmg"
 
 echo "▸ Rendering installer background…"
-swift Tools/MakeDMGBackground.swift build/dmg-background.png
+swift Tools/MakeDMGBackground.swift build/dmg-background.png "$APP_NAME"
 
 echo "▸ Staging DMG contents…"
 STAGING="$(mktemp -d)"

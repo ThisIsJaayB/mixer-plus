@@ -33,6 +33,13 @@ enum AppInfo {
         (Bundle.main.bundleIdentifier ?? "").hasSuffix(".dev")
     }
 
+    /// The identity of the fork's own release, built with `./build.sh --dist`.
+    static let forkBundleID = "net.jayshub.mixerplus"
+
+    /// True for the fork's release. It has no update feed of its own yet, and
+    /// the original's would replace it with the original app.
+    static var isForkBuild: Bool { Bundle.main.bundleIdentifier == forkBundleID }
+
     /// True when the current version is a pre-release (e.g. 3.3.4-beta.1 or 3.3.4-rc.1).
     static var isBeta: Bool {
         if isDeveloperBuild && UserDefaults.standard.bool(forKey: DefaultsKey.simulateBetaUI) {
