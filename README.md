@@ -27,6 +27,9 @@ AI DISCLAIMER: AI has been used to assist with the developing of this fork.
 | **Level meters** | A stereo meter and a held peak readout on every playing app, measured after its effects, fader and pan. The main output has one too, after its own fader. |
 | **Recently active apps** | With "Hide inactive apps" on, an app stays listed for a chosen time after it goes quiet (10 seconds to 5 minutes), and one button shows every open app again. |
 | **Fader feel** | 100% sits about four fifths of the way up, leaving the rest for the boost to 200%. A drag near the mark lands on it; a double-click resets to it. |
+| **Decibel readouts** | Every fader shows its level in decibels, 0 dB at 100%. The main output reads the level the output device itself reports. |
+| **In Settings** | The mixer page in Settings is the same desk, stretched to the width of the window. |
+| **In the Dynamic Island** | The island's mixer keeps its compact strips and gains the desk's controls: a level meter, mute and solo keys, a decibel readout and the 100% mark on each app's fader, with a double-click to reset. Click an app's icon for its pan knob and effects. |
 
 Meters and effects run only while they are needed: a meter measures only while its strip is on screen, and an
 app at 100% with no pan or effects is still left completely untouched, as in Vorssaint.
@@ -56,9 +59,10 @@ fork's.
 
 ## Status
 
-- **Experimental.** Built and tested on one Mac (macOS 27, Apple Silicon). There are no downloads; build it yourself.
-- **Not yet covered:** apps routed to AirPlay ignore pan and effects, and the Dynamic Island and the Settings
-  window still show the original mixer layout.
+- **Experimental.** Built and tested on one Mac (macOS 27, Apple Silicon).
+- **Downloads are not notarized.** The disk image on the [releases page](https://github.com/ThisIsJaayB/mixer-plus/releases/latest)
+  needs "Open Anyway" in System Settings > Privacy & Security the first time, and does not update itself.
+- **Not yet covered:** apps routed to AirPlay ignore pan and effects.
 - **Effects are stereo.** On an output with more than two channels they apply to the front pair.
 - **Translations of the new text are machine-written** and have not been checked by native speakers.
 
@@ -72,12 +76,6 @@ cd mixer-plus
 
 This builds and installs JaysHub Mixer Plus. Xcode Command Line Tools are the only requirement.
 
-## Support
-
-If the additions here are useful to you, you can [buy me a coffee](https://buymeacoffee.com/jayshub). Most of
-this app is the work of the Vorssaint project, so please consider
-[supporting them](https://buymeacoffee.com/vorssaint) too.
-
 ## Licence and names
 
 The code is GPL-3.0-or-later, the same as Vorssaint, and every change in this fork is published here under
@@ -85,9 +83,16 @@ that licence. The Vorssaint name, logo and icon belong to the original project a
 [trademark policy](TRADEMARKS.md); they appear below only because the rest of this page is the original
 project's README.
 
+## Support
+
+If the additions here are useful to you, you can [buy me a coffee](https://buymeacoffee.com/jayshub). Most of
+this app is the work of the Vorssaint project, so please consider
+[supporting them](https://buymeacoffee.com/vorssaint) too.
+
 ---
 
-**Everything below this line is the original project's README, unchanged.** Its website, downloads, Homebrew
+**Everything below this line is the original project's README**, unchanged apart from its volume mixer entry
+and screenshot, which the mixing desk above replaces. Its website, downloads, Homebrew
 cask, sponsors, Discord and contact address all belong to the original Vorssaint, not to this fork.
 
 ---
@@ -159,13 +164,12 @@ cask, sponsors, Discord and contact address all belong to the original Vorssaint
 </table>
 
 <p align="center">
-  <img src="docs/assets/readme/panel-mixer.png" width="196" alt="Volume mixer with per app sliders, one app boosted past 100 percent">
   <img src="docs/assets/readme/panel-system.png" width="196" alt="System tab with temperatures, usage graphs and memory pressure">
   <img src="docs/assets/readme/panel-controls.png" width="196" alt="Window controls with the app switcher and Dock features">
   <img src="docs/assets/readme/panel-utilities.png" width="196" alt="Utilities with cleaner, Homebrew, media tools and clipboard">
 </p>
 
-Per app volume, a real system monitor, a better app switcher, window snapping, Dock previews, clipboard history, text snippets, a file shelf, an uninstaller. The utilities Mac users usually buy one by one, together behind a single menu bar icon, with no account, no telemetry and no subscription.
+A real system monitor, a better app switcher, window snapping, Dock previews, clipboard history, text snippets, a file shelf, an uninstaller. The utilities Mac users usually buy one by one, together behind a single menu bar icon, with no account, no telemetry and no subscription.
 
 ## Install only what you use
 
@@ -181,7 +185,6 @@ Reorder or hide panel sections, choose a compact layout, and export settings to 
 
 ### Sound
 
-- **Volume mixer.** Set volume per app, boost quiet audio past 100%, and pin or reorder favorites. No audio driver required.
 - **Per app output.** Play music through speakers while a call uses your headset.
 - **Output switcher.** Switch audio outputs with a shortcut and lower the volume when headphones disconnect.
 - **Microphone tools.** Choose a preferred input and adjust its level on supported devices. One shortcut turns on Mic Mute, which tries to engage every available mute switch and set each adjustable input volume to zero. The menu bar indicator shows when Mic Mute is on. A warning appears if a microphone’s controls cannot confirm mute. Siri and some apps may still hear you even when those controls report mute.
