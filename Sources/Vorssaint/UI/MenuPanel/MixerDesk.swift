@@ -121,7 +121,8 @@ struct MixerDesk: View {
                     MixerVerticalFader(value: Binding(get: { app.volume }, set: { mixer.setVolume($0, for: app) }),
                                        maximum: AppVolumeMixer.maxVolume, showsScale: true,
                                        isBoosting: (app.volume * 100).rounded() > 100,
-                                       accessibilityLabel: app.name)
+                                       accessibilityLabel: app.name,
+                                       onReset: { mixer.resetVolume(for: app) })
                     meter(app.id)
                 }
             }

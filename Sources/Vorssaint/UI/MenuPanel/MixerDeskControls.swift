@@ -20,6 +20,7 @@ struct MixerVerticalFader: View {
     let showsScale: Bool
     let isBoosting: Bool
     let accessibilityLabel: String
+    var onReset: (() -> Void)? = nil
     @Environment(\.colorScheme) private var colorScheme
 
     private static let capWidth: CGFloat = 22
@@ -53,7 +54,7 @@ struct MixerVerticalFader: View {
                     value = MixerFaderScale.draggedVolume(atPosition: place, maximum: maximum)
                 }
             )
-            .overlay(SliderScrollArea(value: $value, range: 0...maximum, doubleClickValue: maximum > 1 ? 1 : nil))
+            .overlay(SliderScrollArea(value: $value, range: 0...maximum, doubleClickValue: maximum > 1 ? 1 : nil, onReset: onReset))
         }
         .accessibilityElement()
         .accessibilityLabel(accessibilityLabel)

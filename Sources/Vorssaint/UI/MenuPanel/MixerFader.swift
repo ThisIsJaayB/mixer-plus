@@ -13,6 +13,7 @@ struct MixerFader: View {
     let boostTint: Color
     let showsMeter: Bool
     let accessibilityLabel: String
+    var onReset: (() -> Void)? = nil
     @Environment(\.colorScheme) private var colorScheme
 
     private static let height: CGFloat = 18
@@ -50,7 +51,7 @@ struct MixerFader: View {
             )
         }
         .frame(height: Self.height)
-        .overlay(SliderScrollArea(value: $value, range: 0...maximum, doubleClickValue: 1))
+        .overlay(SliderScrollArea(value: $value, range: 0...maximum, doubleClickValue: 1, onReset: onReset))
         .accessibilityElement()
         .accessibilityLabel(accessibilityLabel)
         .accessibilityValue("\(MixerRoutingSupport.displayPercent(forVolume: value))%")

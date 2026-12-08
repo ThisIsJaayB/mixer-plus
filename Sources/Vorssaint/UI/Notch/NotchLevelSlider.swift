@@ -29,6 +29,8 @@ struct NotchLevelSlider: NSViewRepresentable {
     var scrollable = true
     /// A double click sets this value, such as unity on a fader.
     var doubleClickValue: Double?
+    /// Runs on a double click in place of setting the value.
+    var onReset: (() -> Void)?
     var onEditingChanged: ((Bool) -> Void)?
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -50,7 +52,7 @@ struct NotchLevelSlider: NSViewRepresentable {
         slider.onDoubleClick = { [weak coordinator = context.coordinator] in
             guard let coordinator, let value = coordinator.parent.doubleClickValue else { return false }
             coordinator.stopEasing()
-            coordinator.parent.value = value
+            if let onReset = coordinator.parent.onReset { onReset() } else { coordinator.parent.value = value }
             return true
         }
         slider.cell = cell
@@ -156,6 +158,7 @@ private final class NotchLevelControl: NSSlider, SliderScrollTarget {
     var trackingChanged: ((Bool) -> Void)?
     /// Returns whether the double click was taken.
     var onDoubleClick: (() -> Bool)?
+    private(set) var trackingMouse = false
     private var scroll = SliderScroll()
     private var scrolling = false
     private var pendingScrollEvents: [NSEvent] = []
@@ -179,7 +182,16 @@ private final class NotchLevelControl: NSSlider, SliderScrollTarget {
 
     override func mouseDown(with event: NSEvent) {
         cancelScroll()
+        guard isEnabled else { return }
         if event.clickCount == 2, onDoubleClick?() == true { return }
+        // AppKit can send its final action after the cell stops tracking.
+        // Keep that action inside the same edit as the rest of this click.
+        trackingMouse = true
+        trackingChanged?(true)
+        defer {
+            trackingMouse = false
+            trackingChanged?(false)
+        }
         super.mouseDown(with: event)
     }
 
@@ -254,7 +266,9 @@ private final class NotchLevelCell: NSSliderCell {
         let started = super.startTracking(at: startPoint, in: controlView)
         if started {
             isTracking = true
-            trackingChanged?(true)
+            if (controlView as? NotchLevelControl)?.trackingMouse != true {
+                trackingChanged?(true)
+            }
         }
         return started
     }
@@ -263,7 +277,9 @@ private final class NotchLevelCell: NSSliderCell {
                                in controlView: NSView, mouseIsUp flag: Bool) {
         super.stopTracking(last: lastPoint, current: stopPoint, in: controlView, mouseIsUp: flag)
         isTracking = false
-        trackingChanged?(false)
+        if (controlView as? NotchLevelControl)?.trackingMouse != true {
+            trackingChanged?(false)
+        }
     }
 
     override func drawBar(inside rect: NSRect, flipped: Bool) {

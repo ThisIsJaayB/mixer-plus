@@ -39,6 +39,9 @@ struct SliderScrollArea: NSViewRepresentable {
     let range: ClosedRange<Double>
     /// Where a double-click puts the slider; nil leaves double-clicks alone.
     var doubleClickValue: Double? = nil
+    /// Runs on a double-click in place of setting the value, for a reset
+    /// that does more than move the slider.
+    var onReset: (() -> Void)? = nil
 
     func makeNSView(context: Context) -> AreaView { AreaView() }
 
@@ -75,7 +78,7 @@ struct SliderScrollArea: NSViewRepresentable {
                 guard let self, event.clickCount == 2, isEnabled, event.window === window,
                       let area, let reset = area.doubleClickValue,
                       bounds.contains(convert(event.locationInWindow, from: nil)) else { return event }
-                area.value = reset
+                if let onReset = area.onReset { onReset() } else { area.value = reset }
                 return nil
             }
         }

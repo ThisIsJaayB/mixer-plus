@@ -529,6 +529,7 @@ private struct NotchAppFader: View {
     private var detailTitle: String { "\(plus.pan) · \(plus.effects)" }
     private static let muteTint = Color(red: 0.38, green: 0.72, blue: 1)
     private var percent: Int { MixerRoutingSupport.displayPercent(forVolume: app.volume) }
+    private var canResetVolume: Bool { mixer.canResetVolume(for: app) }
     private var sharingStrings: MixerScreenSharingStrings { .localized(l10n.language) }
     private var boosting: Bool { percent > 100 }
     private var muted: Bool { app.volume <= 0.001 }
@@ -572,7 +573,8 @@ private struct NotchAppFader: View {
                                                             for: app) }),
                                  label: app.name, tint: boosting ? .orange : .white, vertical: true,
                                  trackThickness: 28, marker: MixerFaderScale.unityPosition,
-                                 valueLabel: "\(percent)%", doubleClickValue: MixerFaderScale.unityPosition)
+                                 valueLabel: "\(percent)%", doubleClickValue: MixerFaderScale.unityPosition,
+                                 onReset: { mixer.resetVolume(for: app) })
                     .frame(width: 40, height: NotchMixerFaderLayout.trackHeight(in: height))
                     .notchMixerMeter(app.id)
                 HStack(spacing: 2) {
@@ -583,7 +585,7 @@ private struct NotchAppFader: View {
                                              editorID: "notch-app:\(app.id)", editingID: $editingVolumeID,
                                              label: app.name, tint: boosting ? .orange : .secondary,
                                              boosting: boosting, height: 17) {
-                            mixer.setVolume($0, for: app)
+                            mixer.setVolume($0, for: app, keepingUnityTap: false)
                         }
                         NotchMixerDecibels(text: MixerMeterLevel.faderReadout(volume: app.volume))
                     }
@@ -700,8 +702,8 @@ private struct NotchAppFader: View {
             }
             .pickerStyle(.menu)
             Divider()
-            Button(l10n.s.mixerResetTooltip) { mixer.setVolume(1, for: app) }
-                .disabled(percent == 100)
+            Button(l10n.s.mixerResetTooltip) { mixer.resetVolume(for: app) }
+                .disabled(!canResetVolume)
         }
         if app.persistenceID != nil {
             Divider()
